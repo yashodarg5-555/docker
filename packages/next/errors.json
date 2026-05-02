@@ -1180,5 +1180,9 @@
   "1179": "Invariant: %s This is a bug in Next.js.",
   "1180": "Cookies can only be modified in a Server Action or Route Handler. Read more: https://nextjs.org/docs/app/api-reference/functions/cookies#options",
   "1181": "`next internal prewarm-dev` requires Turbopack. Make sure the project is configured to use Turbopack (this is the default).",
-  "1182": "Prewarm worker exited with code %s"
+  "1182": "Prewarm worker exited with code %s",
+  "1183": "Prewarm worker exited with code %s.",
+  "1184": "Unknown prewarm unit kind: %s",
+  "1185": "Prewarm worker terminated by signal %s.",
+  "1186": "next internal prewarm-dev: no entrypoints discovered in this project. Make sure the project has an `app/` or `pages/` directory."
 }
