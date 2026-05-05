@@ -133,6 +133,20 @@ import {
   setErrorsRscStreamForHtmlRequest,
 } from './serialized-errors'
 
+/**
+ * The Turbopack hot reloader, extended with extra helpers used by the
+ * `next internal prewarm-dev` command.
+ */
+export type TurbopackHotReloader = NextJsHotReloaderInterface & {
+  /**
+   * Returns the current set of route entrypoints.  Awaits the in-flight
+   * entrypoints subscription processing first, so the returned snapshot
+   * reflects everything seen by the bundler up to (and including) the
+   * first subscription event.
+   */
+  getEntrypoints(): Promise<Entrypoints>
+}
+
 const wsServer = new ws.Server({ noServer: true })
 const isTestMode = !!(
   process.env.NEXT_TEST_MODE ||
@@ -307,7 +321,7 @@ export async function createHotReloaderTurbopack(
   resetFetch: () => void,
   lockfile: Lockfile | undefined,
   serverFastRefresh?: boolean
-): Promise<NextJsHotReloaderInterface> {
+): Promise<TurbopackHotReloader> {
   const dev = true
   const buildId = 'development'
   const { nextConfig, dir: projectPath } = opts
@@ -1858,5 +1872,19 @@ export async function createHotReloaderTurbopack(
     })
   }
 
-  return hotReloader
+  const turbopackHotReloader: TurbopackHotReloader = Object.assign(
+    hotReloader,
+    {
+      async getEntrypoints(): Promise<Entrypoints> {
+        // Wait for the in-flight subscription event to finish processing so
+        // the snapshot is consistent.  This resolves on the FIRST event
+        // (after the initial scan); entrypoints discovered later will not
+        // be reflected.
+        await currentEntriesHandling
+        return currentEntrypoints
+      },
+    }
+  )
+
+  return turbopackHotReloader
 }
